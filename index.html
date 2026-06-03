@@ -546,25 +546,28 @@ function downloadPDF() {
   // 기존 스타일 백업
   const originalPadding = element.style.padding;
   const originalShadow = element.style.boxShadow;
+  const originalWidth = element.style.width;
   
   // 캡처를 위해 레이아웃 강제 최적화 (잘림 및 백지 방지)
   wrapper.style.overflow = 'visible';
   step4.style.transform = 'none';
   step4.style.left = '0';
   
-  // html2pdf 자체 margin을 사용하기 위해 기존 패딩, 그림자 제거
+  // PDF 변환 시 좌우 패딩은 유지하고 위아래 패딩만 제거합니다.
   element.style.margin = '0';
-  element.style.padding = '0';
+  element.style.padding = '0 50px';
   element.style.boxShadow = 'none';
+  element.style.width = '794px'; // 렌더링 너비 고정
   
   window.scrollTo(0, 0);
 
   const opt = {
-    margin:       15, // ★ 모든 페이지 상하좌우 15mm 여백 (안전 영역 확보)
+    margin:       [15, 0, 15, 0], // 상하 15mm 여백 확보, 좌우는 padding 50px로 대체
     filename:     '반려동물_사주궁합_보고서.pdf',
     image:        { type: 'jpeg', quality: 1 },
-    html2canvas:  { scale: 2, useCORS: true },
-    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] } // 핵심: 페이지 넘김 옵션 명시
   };
   
   html2pdf().set(opt).from(element).save().then(() => {
@@ -573,6 +576,7 @@ function downloadPDF() {
     step4.style.transform = '';
     step4.style.left = '';
     
+    element.style.width = originalWidth || '';
     element.style.margin = '0 auto';
     element.style.padding = originalPadding;
     element.style.boxShadow = originalShadow;
