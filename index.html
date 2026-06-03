@@ -137,17 +137,31 @@
     .report-title { font-size: 32px; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px; color: #1a1a1a; }
     .report-meta { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; color: #666; display: flex; justify-content: space-between; margin-top: 15px; }
 
-    .report-section { margin-bottom: 40px; }
+    /* PDF Page Break Protection */
+    .report-section { 
+      margin-bottom: 40px; 
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    
     .report-section-title { font-size: 18px; font-weight: 700; color: #2c2c2c; border-left: 4px solid var(--purple-main); padding-left: 12px; margin-bottom: 16px; display: flex; align-items: center; }
     .hanja { font-size: 0.85em; color: #777; margin-left: 6px; font-weight: 400; }
     
     .report-text { font-size: 14px; line-height: 1.8; color: #333; text-align: justify; word-break: keep-all; }
 
-    .summary-box { background: #FAFAFA; border: 1px solid #EEEEEE; padding: 25px; text-align: center; margin-bottom: 35px; border-radius: 4px; }
+    .summary-box { 
+      background: #FAFAFA; border: 1px solid #EEEEEE; padding: 25px; text-align: center; margin-bottom: 35px; border-radius: 4px; 
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
     .summary-score { font-family: 'Noto Sans KR', sans-serif; font-size: 42px; font-weight: 700; color: var(--purple-main); margin: 10px 0; }
     .summary-text { font-size: 18px; font-weight: 600; color: #222; }
     
-    .element-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; font-family: 'Noto Sans KR', sans-serif; }
+    .element-table { 
+      width: 100%; border-collapse: collapse; margin-bottom: 30px; font-family: 'Noto Sans KR', sans-serif; 
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
     .element-table th, .element-table td { border: 1px solid var(--report-border); padding: 12px; text-align: center; }
     .element-table th { background: #F5F5F5; font-weight: 600; font-size: 14px; color: #444; }
     .element-table td { font-size: 15px; color: #222; }
@@ -162,7 +176,7 @@
     .keyword-tags { margin-top: 10px; display: flex; gap: 8px; justify-content: center; }
     .tag { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; background: #F0F0F0; color: #555; padding: 4px 8px; border-radius: 4px; }
 
-    .report-footer { text-align: center; margin-top: 60px; padding-top: 20px; border-top: 1px dashed #CCC; font-size: 12px; color: #888; font-family: 'Noto Sans KR', sans-serif; }
+    .report-footer { text-align: center; margin-top: 60px; padding-top: 20px; border-top: 1px dashed #CCC; font-size: 12px; color: #888; font-family: 'Noto Sans KR', sans-serif; page-break-inside: avoid; break-inside: avoid; }
     
     .action-buttons { max-width: 500px; margin: 20px auto 0; padding: 0 16px; }
     .btn-pdf { background: #333; color: white; }
@@ -542,11 +556,12 @@ function downloadPDF() {
   window.scrollTo(0, 0);
 
   const opt = {
-    margin:       0,
+    margin:       [10, 0, 10, 0], // 상하 여백을 주어 글씨가 너무 위에 붙지 않도록 조정
     filename:     '반려동물_사주궁합_보고서.pdf',
     image:        { type: 'jpeg', quality: 1 },
     html2canvas:  { scale: 2, useCORS: true },
-    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] } // 페이지 넘어갈 때 내용이 잘리지 않도록 보호
   };
   
   html2pdf().set(opt).from(element).save().then(() => {
