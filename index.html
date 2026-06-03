@@ -530,22 +530,31 @@ function showResult(r, ownerName, petName) {
 function downloadPDF() {
   const element = document.getElementById('pdfContent');
   
-  // 백지 현상 해결을 위한 임시 스타일 적용
+  // 백지 현상 및 여백 짤림 해결을 위한 임시 스타일 적용
   const wrapper = document.querySelector('.report-wrapper');
-  wrapper.style.overflow = 'visible'; // scroll/auto 일 경우 html2pdf가 짤림
-  window.scrollTo(0, 0); // 스크롤이 내려가 있을 경우 캡처 영역 위쪽이 잘리는 현상 방지
+  const step4 = document.getElementById('step4');
+  
+  wrapper.style.overflow = 'visible';
+  step4.style.transform = 'none';
+  step4.style.left = '0';
+  element.style.margin = '0';
+  
+  window.scrollTo(0, 0);
 
   const opt = {
     margin:       0,
     filename:     '반려동물_사주궁합_보고서.pdf',
     image:        { type: 'jpeg', quality: 1 },
-    html2canvas:  { scale: 2, useCORS: true, scrollY: 0, windowWidth: 1200 },
-    jsPDF:        { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+    html2canvas:  { scale: 2, useCORS: true },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
   
   html2pdf().set(opt).from(element).save().then(() => {
     // 렌더링 끝난 후 복구
     wrapper.style.overflow = 'auto';
+    step4.style.transform = '';
+    step4.style.left = '';
+    element.style.margin = '0 auto';
     alert("📄 보고서가 PDF로 성공적으로 다운로드되었습니다!");
   });
 }
