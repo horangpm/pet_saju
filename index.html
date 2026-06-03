@@ -140,8 +140,6 @@
     /* PDF Page Break Protection */
     .report-section { 
       margin-bottom: 40px; 
-      page-break-inside: avoid;
-      break-inside: avoid;
     }
     
     .report-section-title { font-size: 18px; font-weight: 700; color: #2c2c2c; border-left: 4px solid var(--purple-main); padding-left: 12px; margin-bottom: 16px; display: flex; align-items: center; }
@@ -151,16 +149,12 @@
 
     .summary-box { 
       background: #FAFAFA; border: 1px solid #EEEEEE; padding: 25px; text-align: center; margin-bottom: 35px; border-radius: 4px; 
-      page-break-inside: avoid;
-      break-inside: avoid;
     }
     .summary-score { font-family: 'Noto Sans KR', sans-serif; font-size: 42px; font-weight: 700; color: var(--purple-main); margin: 10px 0; }
     .summary-text { font-size: 18px; font-weight: 600; color: #222; }
     
     .element-table { 
       width: 100%; border-collapse: collapse; margin-bottom: 30px; font-family: 'Noto Sans KR', sans-serif; 
-      page-break-inside: avoid;
-      break-inside: avoid;
     }
     .element-table th, .element-table td { border: 1px solid var(--report-border); padding: 12px; text-align: center; }
     .element-table th { background: #F5F5F5; font-weight: 600; font-size: 14px; color: #444; }
@@ -176,7 +170,7 @@
     .keyword-tags { margin-top: 10px; display: flex; gap: 8px; justify-content: center; }
     .tag { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; background: #F0F0F0; color: #555; padding: 4px 8px; border-radius: 4px; }
 
-    .report-footer { text-align: center; margin-top: 60px; padding-top: 20px; border-top: 1px dashed #CCC; font-size: 12px; color: #888; font-family: 'Noto Sans KR', sans-serif; page-break-inside: avoid; break-inside: avoid; }
+    .report-footer { text-align: center; margin-top: 60px; padding-top: 20px; border-top: 1px dashed #CCC; font-size: 12px; color: #888; font-family: 'Noto Sans KR', sans-serif; }
     
     .action-buttons { max-width: 500px; margin: 20px auto 0; padding: 0 16px; }
     .btn-pdf { background: #333; color: white; }
@@ -311,7 +305,6 @@
   <div id="step4" class="step-section">
     <div class="report-wrapper">
       <div id="pdfContent">
-        <div class="report-border"></div>
         
         <div class="report-header">
           <div class="report-title">반려동물 사주궁합 분석 보고서</div>
@@ -368,6 +361,9 @@
           </div>
         </div>
 
+        <!-- 3번부터는 완벽하게 다음 페이지로 넘기기 위해 html2pdf 전용 page-break 클래스 추가 -->
+        <div class="html2pdf__page-break"></div>
+
         <div class="report-section">
           <div class="report-section-title">3. 상세 궁합 <span class="hanja">(詳細 宮合)</span></div>
           <div class="report-text" style="margin-bottom: 15px;">
@@ -399,7 +395,7 @@
           </div>
         </div>
 
-        <div class="report-footer">
+        <div class="report-footer" style="margin-top: 40px;">
           본 보고서는 명리학의 음양오행 이론을 바탕으로 작성되었으며, 참고 및 조언의 목적으로 제공됩니다.<br>
           © 2026 HAM SSAM _ PET SAJU
         </div>
@@ -544,32 +540,43 @@ function showResult(r, ownerName, petName) {
 function downloadPDF() {
   const element = document.getElementById('pdfContent');
   
-  // 백지 현상 및 여백 짤림 해결을 위한 임시 스타일 적용
   const wrapper = document.querySelector('.report-wrapper');
   const step4 = document.getElementById('step4');
   
+  // 기존 스타일 백업
+  const originalPadding = element.style.padding;
+  const originalShadow = element.style.boxShadow;
+  
+  // 캡처를 위해 레이아웃 강제 최적화 (잘림 및 백지 방지)
   wrapper.style.overflow = 'visible';
   step4.style.transform = 'none';
   step4.style.left = '0';
+  
+  // html2pdf 자체 margin을 사용하기 위해 기존 패딩, 그림자 제거
   element.style.margin = '0';
+  element.style.padding = '0';
+  element.style.boxShadow = 'none';
   
   window.scrollTo(0, 0);
 
   const opt = {
-    margin:       [10, 0, 10, 0], // 상하 여백을 주어 글씨가 너무 위에 붙지 않도록 조정
+    margin:       15, // ★ 모든 페이지 상하좌우 15mm 여백 (안전 영역 확보)
     filename:     '반려동물_사주궁합_보고서.pdf',
     image:        { type: 'jpeg', quality: 1 },
     html2canvas:  { scale: 2, useCORS: true },
-    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] } // 페이지 넘어갈 때 내용이 잘리지 않도록 보호
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
   
   html2pdf().set(opt).from(element).save().then(() => {
-    // 렌더링 끝난 후 복구
+    // 렌더링 끝난 후 원래 웹 화면으로 복구
     wrapper.style.overflow = 'auto';
     step4.style.transform = '';
     step4.style.left = '';
+    
     element.style.margin = '0 auto';
+    element.style.padding = originalPadding;
+    element.style.boxShadow = originalShadow;
+    
     alert("📄 보고서가 PDF로 성공적으로 다운로드되었습니다!");
   });
 }
