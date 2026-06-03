@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>우리의 인연 — 반려동물 사주궁합 분석 보고서</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- html2pdf.js for PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+      --primary-gradient: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%);
+      --accent-gradient: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+      --text-dark: #2C2C2C;
+      --text-gray: #757575;
+      --pink-soft: #FDF3F6;
+      --pink-main: #E57373;
+      --purple-soft: #F3F0FF;
+      --purple-main: #9575CD;
+      --report-bg: #FFFFFF;
+      --report-text: #1a1a1a;
+      --report-border: #E0E0E0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(45deg, #fdfbfb 0%, #ebedee 100%);
+      background-attachment: fixed;
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 20px 16px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background Orbs */
+    .bg-orb { position: fixed; border-radius: 50%; filter: blur(60px); z-index: -1; opacity: 0.5; animation: float 10s infinite ease-in-out alternate; }
+    .orb-1 { width: 300px; height: 300px; background: #ffecd2; top: -50px; left: -50px; }
+    .orb-2 { width: 400px; height: 400px; background: #fbc2eb; bottom: -100px; right: -50px; animation-delay: -5s; }
+    @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(30px, 50px) scale(1.1); } }
+
+    .app-header { text-align: center; margin-bottom: 30px; padding-top: 20px; }
+    .paw-icon { font-size: 36px; display: block; margin-bottom: 8px; animation: bounce 2s infinite ease-in-out; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .app-title { font-family: 'Gaegu', cursive; font-size: 38px; font-weight: 700; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    .app-subtitle { font-size: 14px; color: var(--text-gray); font-weight: 300; letter-spacing: 0.5px; }
+
+    .step-container { position: relative; max-width: 500px; margin: 0 auto; }
+    /* Make step 4 container wider for the PDF report */
+    #step4.step-section { max-width: 850px; margin: 0 auto; left: 50%; transform: translateX(-50%) translateY(20px); }
+    #step4.step-section.active { transform: translateX(-50%) translateY(0); }
+
+    .step-section { position: absolute; width: 100%; top: 0; left: 0; opacity: 0; transform: translateY(20px); visibility: hidden; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .step-section.active { opacity: 1; transform: translateY(0); visibility: visible; position: relative; }
+
+    .glass-card { background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 28px; padding: 32px 24px; box-shadow: var(--glass-shadow); margin-bottom: 20px; }
+    .section-title { font-family: 'Gaegu', cursive; font-size: 24px; font-weight: 700; color: var(--purple-main); margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+
+    /* Form Styles */
+    .field-group { margin-bottom: 20px; }
+    .field-label { font-size: 13px; font-weight: 500; color: #555; margin-bottom: 8px; display: block; }
+    .field-input { width: 100%; padding: 14px 18px; border: 1px solid rgba(255,255,255,0.8); border-radius: 16px; font-family: 'Noto Sans KR', sans-serif; font-size: 15px; background: rgba(255,255,255,0.7); outline: none; transition: all 0.3s; }
+    .field-input:focus { border-color: var(--pink-main); background: #fff; box-shadow: 0 0 0 4px rgba(229,115,115,0.1); }
+    
+    .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .radio-btn { flex: 1; min-width: 70px; padding: 12px 10px; border: 1px solid rgba(255,255,255,0.8); border-radius: 14px; text-align: center; cursor: pointer; font-size: 14px; background: rgba(255,255,255,0.6); transition: all 0.3s; }
+    .radio-btn.selected { border-color: transparent; background: var(--pink-soft); color: var(--pink-main); font-weight: 500; box-shadow: 0 4px 12px rgba(229,115,115,0.15); }
+    
+    .pet-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .pet-type-btn { padding: 18px 10px; border: 1px solid rgba(255,255,255,0.8); border-radius: 20px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.6); transition: all 0.3s; }
+    .pet-type-btn.selected { border-color: transparent; background: var(--purple-soft); box-shadow: 0 6px 16px rgba(149,117,205,0.2); transform: translateY(-3px); }
+    .pet-type-icon { font-size: 32px; display: block; margin-bottom: 6px; }
+    .pet-type-label { font-size: 13px; color: var(--purple-main); font-weight: 500; }
+
+    .btn-primary { width: 100%; padding: 18px; background: var(--accent-gradient); color: white; border: none; border-radius: 18px; font-family: 'Gaegu', cursive; font-size: 22px; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 10px; box-shadow: 0 8px 20px rgba(161, 140, 209, 0.3); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(161, 140, 209, 0.4); }
+    .btn-secondary { width: 100%; padding: 16px; background: rgba(255,255,255,0.5); color: var(--purple-main); border: 1px solid rgba(255,255,255,0.8); border-radius: 18px; font-family: 'Gaegu', cursive; font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 10px; }
+    .btn-secondary:hover { background: #fff; }
+
+    .step-indicator { display: flex; justify-content: center; gap: 12px; margin-bottom: 30px; }
+    .step-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(0,0,0,0.1); transition: all 0.4s ease; }
+    .step-dot.active { background: var(--accent-gradient); width: 32px; border-radius: 6px; }
+    .step-dot.done { background: #a18cd1; }
+
+    /* Loading Screen */
+    .loading-screen { text-align: center; padding: 50px 20px; }
+    .loading-orb-container { position: relative; width: 120px; height: 120px; margin: 0 auto 30px; }
+    .loading-orb { width: 100%; height: 100%; border-radius: 50%; background: var(--accent-gradient); animation: orbPulse 2s ease-in-out infinite; }
+    .loading-ring { position: absolute; inset: -10px; border-radius: 50%; border: 2px dashed rgba(161, 140, 209, 0.5); animation: orbSpin 8s linear infinite; }
+    .loading-ring:nth-child(2) { inset: -20px; border: 2px dotted rgba(251, 194, 235, 0.5); animation: orbSpinReverse 12s linear infinite; }
+    @keyframes orbPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(161, 140, 209, 0.4); } 50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(251, 194, 235, 0.6); } }
+    @keyframes orbSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbSpinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    .loading-text { font-family: 'Gaegu', cursive; font-size: 26px; color: var(--purple-main); margin-bottom: 10px; }
+    .loading-sub { font-size: 14px; color: var(--text-gray); line-height: 1.6; }
+    .loading-steps { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
+    .loading-step { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: rgba(255,255,255,0.7); border-radius: 16px; font-size: 14px; color: #666; opacity: 0; transform: translateY(10px); transition: all 0.5s ease; }
+    .loading-step.show { opacity: 1; transform: translateY(0); }
+
+    /* PDF Report Styles (A4 Dimension) */
+    .report-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 20px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--purple-200) transparent;
+    }
+    .report-wrapper::-webkit-scrollbar { height: 8px; }
+    .report-wrapper::-webkit-scrollbar-thumb { background: #dcdcdc; border-radius: 4px; }
+
+    #pdfContent {
+      width: 794px; /* A4 width at 96 PPI */
+      min-height: 1123px; /* A4 height */
+      background: #ffffff;
+      margin: 0 auto;
+      padding: 60px 50px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      color: var(--report-text);
+      font-family: 'Noto Serif KR', serif; /* Professional serif font for body */
+      position: relative;
+    }
+    
+    .report-border { position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px; border: 1px solid #EAEAEA; pointer-events: none; }
+    .report-header { text-align: center; border-bottom: 2px solid var(--report-text); padding-bottom: 20px; margin-bottom: 35px; }
+    .report-title { font-size: 32px; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px; color: #1a1a1a; }
+    .report-meta { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; color: #666; display: flex; justify-content: space-between; margin-top: 15px; }
+
+    .report-section { margin-bottom: 40px; }
+    .report-section-title { font-size: 18px; font-weight: 700; color: #2c2c2c; border-left: 4px solid var(--purple-main); padding-left: 12px; margin-bottom: 16px; display: flex; align-items: center; }
+    .hanja { font-size: 0.85em; color: #777; margin-left: 6px; font-weight: 400; }
+    
+    .report-text { font-size: 14px; line-height: 1.8; color: #333; text-align: justify; word-break: keep-all; }
+
+    .summary-box { background: #FAFAFA; border: 1px solid #EEEEEE; padding: 25px; text-align: center; margin-bottom: 35px; border-radius: 4px; }
+    .summary-score { font-family: 'Noto Sans KR', sans-serif; font-size: 42px; font-weight: 700; color: var(--purple-main); margin: 10px 0; }
+    .summary-text { font-size: 18px; font-weight: 600; color: #222; }
+    
+    .element-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; font-family: 'Noto Sans KR', sans-serif; }
+    .element-table th, .element-table td { border: 1px solid var(--report-border); padding: 12px; text-align: center; }
+    .element-table th { background: #F5F5F5; font-weight: 600; font-size: 14px; color: #444; }
+    .element-table td { font-size: 15px; color: #222; }
+    
+    .element-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 600; margin-top: 4px; }
+    .el-wood { background: #E8F5E9; color: #2E7D32; }
+    .el-fire { background: #FFEBEE; color: #C62828; }
+    .el-earth { background: #FFF8E1; color: #F9A825; }
+    .el-metal { background: #F5F5F5; color: #424242; }
+    .el-water { background: #E3F2FD; color: #1565C0; }
+
+    .keyword-tags { margin-top: 10px; display: flex; gap: 8px; justify-content: center; }
+    .tag { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; background: #F0F0F0; color: #555; padding: 4px 8px; border-radius: 4px; }
+
+    .report-footer { text-align: center; margin-top: 60px; padding-top: 20px; border-top: 1px dashed #CCC; font-size: 12px; color: #888; font-family: 'Noto Sans KR', sans-serif; }
+    
+    .action-buttons { max-width: 500px; margin: 20px auto 0; padding: 0 16px; }
+    .btn-pdf { background: #333; color: white; }
+    .btn-pdf:hover { background: #111; }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="app-header" id="appHeader">
+    <span class="paw-icon">🐾</span>
+    <div class="app-title">우리의 인연</div>
+    <div class="app-subtitle">반려동물 사주궁합 — 당신과 그 아이는 운명이었을까?</div>
+  </div>
+
+  <div class="step-indicator" id="stepIndicator">
+    <div class="step-dot active" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+  </div>
+
+  <div class="step-container" id="formContainer">
+    <div id="step1" class="step-section active">
+      <div class="glass-card">
+        <div class="section-title">🧑 반려인 정보</div>
+        <div class="field-group">
+          <label class="field-label">이름</label>
+          <input class="field-input" id="ownerName" type="text" placeholder="이름을 입력해주세요">
+        </div>
+        <div class="field-group">
+          <label class="field-label">성별</label>
+          <div class="radio-group">
+            <div class="radio-btn selected" data-group="gender" data-val="여성">👩 여성</div>
+            <div class="radio-btn" data-group="gender" data-val="남성">👨 남성</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">생년월일 구분</label>
+          <div class="radio-group">
+            <div class="radio-btn selected" data-group="caltype" data-val="양력">☀️ 양력</div>
+            <div class="radio-btn" data-group="caltype" data-val="음력">🌙 음력</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">생년월일</label>
+          <input class="field-input" id="ownerBirth" type="date">
+        </div>
+        <div class="field-group">
+          <label class="field-label">태어난 시간</label>
+          <select class="field-input" id="ownerHour">
+            <option value="모름">⏰ 모름 (자시~해시 전체 평균)</option>
+            <option value="자시(23~01시)">🌑 자시 (23~01시)</option>
+            <option value="축시(01~03시)">🐮 축시 (01~03시)</option>
+            <option value="인시(03~05시)">🐯 인시 (03~05시)</option>
+            <option value="묘시(05~07시)">🐰 묘시 (05~07시)</option>
+            <option value="진시(07~09시)">🐉 진시 (07~09시)</option>
+            <option value="사시(09~11시)">🐍 사시 (09~11시)</option>
+            <option value="오시(11~13시)">🐴 오시 (11~13시)</option>
+            <option value="미시(13~15시)">🐑 미시 (13~15시)</option>
+            <option value="신시(15~17시)">🐒 신시 (15~17시)</option>
+            <option value="유시(17~19시)">🐓 유시 (17~19시)</option>
+            <option value="술시(19~21시)">🐕 술시 (19~21시)</option>
+            <option value="해시(21~23시)">🐗 해시 (21~23시)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="goToStep(2)">다음 — 반려동물 정보 입력 🐾</button>
+      </div>
+    </div>
+
+    <div id="step2" class="step-section">
+      <div class="glass-card">
+        <div class="section-title">🐾 반려동물 정보</div>
+        <div class="field-group">
+          <label class="field-label">반려동물 종류</label>
+          <div class="pet-type-grid">
+            <div class="pet-type-btn selected" data-group="pettype" data-val="강아지"><span class="pet-type-icon">🐶</span><span class="pet-type-label">강아지</span></div>
+            <div class="pet-type-btn" data-group="pettype" data-val="고양이"><span class="pet-type-icon">🐱</span><span class="pet-type-label">고양이</span></div>
+            <div class="pet-type-btn" data-group="pettype" data-val="토끼"><span class="pet-type-icon">🐰</span><span class="pet-type-label">토끼</span></div>
+            <div class="pet-type-btn" data-group="pettype" data-val="햄스터"><span class="pet-type-icon">🐹</span><span class="pet-type-label">햄스터</span></div>
+            <div class="pet-type-btn" data-group="pettype" data-val="새"><span class="pet-type-icon">🐦</span><span class="pet-type-label">새</span></div>
+            <div class="pet-type-btn" data-group="pettype" data-val="기타"><span class="pet-type-icon">🐾</span><span class="pet-type-label">기타</span></div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">반려동물 이름</label>
+          <input class="field-input" id="petName" type="text" placeholder="소중한 이름을 알려주세요 🥰">
+        </div>
+        <div class="field-group">
+          <label class="field-label">날짜 종류</label>
+          <div class="radio-group">
+            <div class="radio-btn selected" data-group="petdatetype" data-val="생년월일">🎂 생년월일</div>
+            <div class="radio-btn" data-group="petdatetype" data-val="입양일">🏠 입양일</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" id="petDateLabel">반려동물 생년월일</label>
+          <input class="field-input" id="petBirth" type="date">
+        </div>
+        <div class="field-group">
+          <label class="field-label">반려동물 성별</label>
+          <div class="radio-group">
+            <div class="radio-btn selected" data-group="petsex" data-val="암컷">👧 암컷</div>
+            <div class="radio-btn" data-group="petsex" data-val="수컷">👦 수컷</div>
+            <div class="radio-btn" data-group="petsex" data-val="모름">🤷 모름</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="analyzeCompatibility()">🔮 사주궁합 분석하기</button>
+        <button class="btn-secondary" onclick="goToStep(1)">← 뒤로가기</button>
+      </div>
+    </div>
+
+    <div id="step3" class="step-section">
+      <div class="glass-card loading-screen">
+        <div class="loading-orb-container">
+          <div class="loading-ring"></div>
+          <div class="loading-ring"></div>
+          <div class="loading-orb"></div>
+        </div>
+        <div class="loading-text">명식을 세우는 중입니다...</div>
+        <div class="loading-sub">하늘과 땅의 기운을 살피어<br>두 인연의 깊이를 분석하고 있습니다. 📜</div>
+        <div class="loading-steps" id="loadingSteps">
+          <div class="loading-step" id="ls1"><span>☯️</span><span>반려인의 사주팔자(四柱八字) 분석 중...</span></div>
+          <div class="loading-step" id="ls2"><span>🐾</span><span>반려동물의 선천적 기운(氣運) 파악 중...</span></div>
+          <div class="loading-step" id="ls3"><span>🌙</span><span>음양오행(陰陽五行)의 조화 계산 중...</span></div>
+          <div class="loading-step" id="ls4"><span>✨</span><span>최종 궁합 보고서 작성 중...</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="step4" class="step-section">
+    <div class="report-wrapper">
+      <div id="pdfContent">
+        <div class="report-border"></div>
+        
+        <div class="report-header">
+          <div class="report-title">반려동물 사주궁합 분석 보고서</div>
+          <div class="report-meta">
+            <span id="reportDate">발급일: </span>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div style="font-size: 14px; color: #555;">총합 궁합도 <span class="hanja">(總合 宮合度)</span></div>
+          <div class="summary-score" id="resScore">92점</div>
+          <div class="summary-text" id="resSummary">"서로의 부족함을 완벽히 채워주는 천생연분"</div>
+        </div>
+
+        <div class="report-section">
+          <div class="report-section-title">1. 오행 분석 <span class="hanja">(五行 分析)</span></div>
+          <table class="element-table">
+            <thead>
+              <tr>
+                <th width="50%">반려인 (<span id="resOwnerName"></span>)</th>
+                <th width="50%">반려동물 (<span id="resPetName"></span>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div style="font-size:24px; margin-bottom:5px;" id="resOwnerEmoji">🔥</div>
+                  <strong id="resOwnerElTitle">화(火)의 기운</strong>
+                  <div class="keyword-tags" id="resOwnerTags"></div>
+                </td>
+                <td>
+                  <div style="font-size:24px; margin-bottom:5px;" id="resPetEmoji">🌳</div>
+                  <strong id="resPetElTitle">목(木)의 기운</strong>
+                  <div class="keyword-tags" id="resPetTags"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-section">
+          <div class="report-section-title">2. 성향 및 상호작용 <span class="hanja">(性向 및 相互作用)</span></div>
+          <div class="report-text" style="margin-bottom: 15px;">
+            <strong>[반려인의 기질]</strong><br>
+            <span id="resOwnerNature"></span>
+          </div>
+          <div class="report-text" style="margin-bottom: 15px;">
+            <strong>[반려동물의 기질]</strong><br>
+            <span id="resPetNature"></span>
+          </div>
+          <div class="report-text">
+            <strong>[인연의 끈]</strong><br>
+            <span id="resDestiny"></span>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <div class="report-section-title">3. 상세 궁합 <span class="hanja">(詳細 宮合)</span></div>
+          <div class="report-text" style="margin-bottom: 15px;">
+            <strong style="color:#2E7D32;">■ 긍정적 시너지 (相生)</strong><br>
+            <ul id="resGoodPoints" style="padding-left: 20px; margin-top: 8px;"></ul>
+          </div>
+          <div class="report-text">
+            <strong style="color:#C62828;">■ 주의 및 당부사항 (相剋)</strong><br>
+            <ul id="resCarePoints" style="padding-left: 20px; margin-top: 8px;"></ul>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <div class="report-section-title">4. 건강운 및 케어 조언 <span class="hanja">(健康運)</span></div>
+          <div class="report-text" style="margin-bottom: 15px;">
+            <strong style="color:#00796B;">■ 현재 건강 기운 (現在)</strong><br>
+            <span id="resHealthCurrent"></span>
+          </div>
+          <div class="report-text">
+            <strong style="color:#E65100;">■ 미래 대비 조언 (未來)</strong><br>
+            <span id="resHealthFuture"></span>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <div class="report-section-title">5. 전문가의 조언 <span class="hanja">(助言)</span></div>
+          <div class="report-text" style="background:#F9F9F9; padding:20px; border-left:3px solid #ccc; font-style:italic;">
+            "<span id="resAdvice"></span>"
+          </div>
+        </div>
+
+        <div class="report-footer">
+          본 보고서는 명리학의 음양오행 이론을 바탕으로 작성되었으며, 참고 및 조언의 목적으로 제공됩니다.<br>
+          © 2026 HAM SSAM _ PET SAJU
+        </div>
+      </div>
+    </div>
+    
+    <div class="action-buttons">
+      <button class="btn-primary btn-pdf" onclick="downloadPDF()">📄 보고서 PDF 다운로드</button>
+      <button class="btn-secondary" onclick="restart()">🔄 처음으로 돌아가기</button>
+    </div>
+  </div>
+
+<script>
+const state = { gender: '여성', caltype: '양력', pettype: '강아지', petdatetype: '생년월일', petsex: '암컷' };
+
+document.querySelectorAll('[data-group]').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const grp = this.dataset.group;
+    document.querySelectorAll(`[data-group="${grp}"]`).forEach(b => b.classList.remove('selected'));
+    this.classList.add('selected');
+    state[grp] = this.dataset.val;
+    if (grp === 'petdatetype') {
+      document.getElementById('petDateLabel').textContent = this.dataset.val === '입양일' ? '반려동물 입양일' : '반려동물 생년월일';
+    }
+  });
+});
+
+function goToStep(step) {
+  if (step === 2) {
+    const name = document.getElementById('ownerName').value.trim();
+    const birth = document.getElementById('ownerBirth').value;
+    if (!name) { alert('이름을 입력해주세요.'); return; }
+    if (!birth) { alert('생년월일을 선택해주세요.'); return; }
+  }
+  
+  document.querySelectorAll('.step-section').forEach(el => el.classList.remove('active'));
+  document.getElementById(`step${step}`).classList.add('active');
+  
+  if(step <= 3) {
+    document.getElementById('stepIndicator').style.display = 'flex';
+    document.getElementById('formContainer').style.display = 'block';
+    document.getElementById('appHeader').style.display = 'block';
+    [1,2,3].forEach(i => {
+      const d = document.getElementById('dot'+i);
+      d.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+    });
+  } else {
+    document.getElementById('stepIndicator').style.display = 'none';
+    document.getElementById('appHeader').style.display = 'none';
+  }
+  
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
+}
+
+async function analyzeCompatibility() {
+  const petName = document.getElementById('petName').value.trim();
+  const petBirth = document.getElementById('petBirth').value;
+  if (!petName) { alert('반려동물 이름을 입력해주세요.'); return; }
+  if (!petBirth) { alert('날짜를 선택해주세요.'); return; }
+
+  goToStep(3);
+
+  const steps = ['ls1','ls2','ls3','ls4'];
+  for (let i = 0; i < steps.length; i++) {
+    await delay(800);
+    document.getElementById(steps[i]).classList.add('show');
+  }
+
+  const ownerName = document.getElementById('ownerName').value.trim();
+  
+  await delay(1500);
+  
+  const mockResult = {
+      compatScore: Math.floor(Math.random() * 15) + 85,
+      compatSummary: "마치 오래된 거목과 그 아래 쉬어가는 작은 새처럼, 서로에게 안식을 주는 평온한 인연입니다.",
+      ownerElement: "화", ownerElementEmoji: "🔥",
+      ownerNature: `${ownerName}님은 태양처럼 밝고 주위를 따뜻하게 품어주는 화(火)의 기운을 타고나셨습니다. 본질적으로 타인에 대한 포용력이 넓고 긍정적인 에너지를 발산하며, 책임감이 강하여 한 번 맺은 인연을 소중히 여깁니다.`,
+      ownerKeywords: ["따뜻함(溫)", "포용력(容)", "열정(熱)"],
+      petElement: "목", petElementEmoji: "🌳",
+      petNature: `${petName}는(은) 맑고 곧게 뻗어 나가는 나무(木)의 기운을 지녔습니다. 선천적으로 호기심이 왕성하고 생명력이 넘치며, 보호자를 향한 순수하고 곧은 충성심을 보여주는 기질을 가지고 있습니다.`,
+      petKeywords: ["순수함(純)", "성장(成)", "충성심(忠)"],
+      destinyReason: `명리학에서 목생화(木生火)라 하여, 나무는 불을 더욱 밝게 타오르도록 돕는 상생(相生)의 관계입니다. ${petName}의 순수하고 생동감 넘치는 기운이 ${ownerName}님의 삶에 새로운 활력과 영감을 불어넣기 위해 찾아온 필연적인 인연입니다.`,
+      goodPoints: [
+        "보호자의 정서적 안정감이 반려동물의 분리불안을 억제하는 긍정적 효과를 냅니다.",
+        "함께 산책하거나 교감하는 시간이 양측의 스트레스 지수를 크게 낮춥니다."
+      ],
+      carePoints: [
+        "목(木)의 기운이 강한 반려동물은 억압받는 것을 힘들어하므로, 긍정 강화 훈련이 필요합니다.",
+        "화(火)의 기운을 지닌 보호자님은 가끔 급한 성향이 나타날 수 있으니 여유를 가지시길 권장합니다."
+      ],
+      healthCurrent: `${petName}는(은) 현재 목(木)의 기운이 충만하여 활력이 넘치나, 반대로 근육이나 관절에 피로가 쌓이기 쉬운 시기입니다. 또한 보호자님의 화(火) 기운과 만나 열기가 더해지므로 피부 건조증이나 가벼운 알레르기를 주의 깊게 살펴보시는 것이 좋습니다.`,
+      healthFuture: "미래에는 간과 담낭 계열의 장기 기능이 약해질 우려가 있으므로, 지금부터 고단백 식단보다는 균형 잡힌 영양소 섭취에 신경 써주십시오. 규칙적인 마사지와 함께 신선한 물을 자주 섭취하도록 유도하는 것이 장기적인 건강에 큰 도움이 될 것입니다.",
+      todayAdvice: "서로의 눈을 지긋이 바라보며 건네는 부드러운 말 한마디가, 오늘 하루 두 생명의 기운을 가장 아름답게 순환시켜 줄 것입니다."
+  };
+
+  try {
+    showResult(mockResult, ownerName, petName);
+  } catch(e) {
+    alert("화면 렌더링 중 오류가 발생했습니다.");
+  }
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function getElClass(el) { return { '목': 'el-wood', '화': 'el-fire', '토': 'el-earth', '금': 'el-metal', '수': 'el-water' }[el] || 'el-earth'; }
+function getElFullName(el) { return { '목': '목(木)', '화': '화(火)', '토': '토(土)', '금': '금(金)', '수': '수(水)' }[el] || el; }
+
+function showResult(r, ownerName, petName) {
+  const today = new Date();
+  document.getElementById('reportDate').textContent = `발급일: ${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일`;
+
+  document.getElementById('resScore').textContent = `${r.compatScore}점`;
+  document.getElementById('resSummary').textContent = `"${r.compatSummary}"`;
+  
+  document.getElementById('resOwnerName').textContent = ownerName;
+  document.getElementById('resPetName').textContent = petName;
+  
+  document.getElementById('resOwnerEmoji').textContent = r.ownerElementEmoji;
+  document.getElementById('resPetEmoji').textContent = r.petElementEmoji;
+  document.getElementById('resOwnerElTitle').textContent = `${getElFullName(r.ownerElement)}의 기운`;
+  document.getElementById('resOwnerElTitle').className = `element-badge ${getElClass(r.ownerElement)}`;
+  document.getElementById('resPetElTitle').textContent = `${getElFullName(r.petElement)}의 기운`;
+  document.getElementById('resPetElTitle').className = `element-badge ${getElClass(r.petElement)}`;
+
+  document.getElementById('resOwnerTags').innerHTML = r.ownerKeywords.map(k => `<span class="tag">#${k}</span>`).join('');
+  document.getElementById('resPetTags').innerHTML = r.petKeywords.map(k => `<span class="tag">#${k}</span>`).join('');
+
+  document.getElementById('resOwnerNature').textContent = r.ownerNature;
+  document.getElementById('resPetNature').textContent = r.petNature;
+  document.getElementById('resDestiny').textContent = r.destinyReason;
+
+  document.getElementById('resGoodPoints').innerHTML = r.goodPoints.map(p => `<li>${p}</li>`).join('');
+  document.getElementById('resCarePoints').innerHTML = r.carePoints.map(p => `<li>${p}</li>`).join('');
+  
+  document.getElementById('resHealthCurrent').textContent = r.healthCurrent;
+  document.getElementById('resHealthFuture').textContent = r.healthFuture;
+
+  document.getElementById('resAdvice').textContent = r.todayAdvice;
+
+  goToStep(4);
+}
+
+function downloadPDF() {
+  const element = document.getElementById('pdfContent');
+  
+  // 백지 현상 해결을 위한 임시 스타일 적용
+  const wrapper = document.querySelector('.report-wrapper');
+  wrapper.style.overflow = 'visible'; // scroll/auto 일 경우 html2pdf가 짤림
+  window.scrollTo(0, 0); // 스크롤이 내려가 있을 경우 캡처 영역 위쪽이 잘리는 현상 방지
+
+  const opt = {
+    margin:       0,
+    filename:     '반려동물_사주궁합_보고서.pdf',
+    image:        { type: 'jpeg', quality: 1 },
+    html2canvas:  { scale: 2, useCORS: true, scrollY: 0, windowWidth: 1200 },
+    jsPDF:        { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+  };
+  
+  html2pdf().set(opt).from(element).save().then(() => {
+    // 렌더링 끝난 후 복구
+    wrapper.style.overflow = 'auto';
+    alert("📄 보고서가 PDF로 성공적으로 다운로드되었습니다!");
+  });
+}
+
+function restart() { 
+  document.getElementById('appHeader').style.display = 'block';
+  document.getElementById('stepIndicator').style.display = 'flex';
+  goToStep(1); 
+  ['ls1','ls2','ls3','ls4'].forEach(id => document.getElementById(id).classList.remove('show')); 
+}
+</script>
+</body>
+</html>
